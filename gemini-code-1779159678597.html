@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小児口腔機能 問診票 - 平和歯科医院</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --primary-color: #007BFF;
+    --bg-color: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-color: #333;
+  }
+  body {
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  header {
+    background-color: var(--primary-color);
+    color: white;
+    text-align: center;
+    padding: 15px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  h1 { margin: 0; font-size: 1.2rem; }
+  .clinic-name { font-size: 0.9rem; opacity: 0.9; }
+  
+  .container { padding: 15px; max-width: 600px; margin: 0 auto; }
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    color: var(--primary-color);
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 5px;
+    margin-top: 0;
+  }
+  
+  /* 入力フォームの視覚的調整 */
+  label { font-weight: bold; display: block; margin-top: 15px; margin-bottom: 5px; }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px; /* iOSでの自動ズーム防止 */
+    background-color: #fafafa;
+  }
+  textarea { height: 80px; resize: vertical; }
+  
+  /* タップしやすいチェックボックス・ラジオボタン */
+  .check-group, .radio-group { display: flex; flex-direction: column; gap: 10px; }
+  .check-item, .radio-item {
+    display: flex;
+    align-items: center;
+    background: #f9f9f9;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    cursor: pointer;
+    font-weight: normal;
+    margin: 0;
+  }
+  .check-item input, .radio-item input {
+    transform: scale(1.5);
+    margin-right: 15px;
+  }
+  
+  .flex-row { display: flex; gap: 10px; align-items: center; }
+  .flex-row input { flex: 1; }
+  
+  /* ボタンのスタイリング */
+  .btn-container { text-align: center; margin-top: 30px; margin-bottom: 40px; }
+  .btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 300px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  .btn-secondary { background-color: #6c757d; margin-top: 15px; }
+  
+  /* 保存通知メッセージ */
+  #toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    background: rgba(0, 123, 255, 0.9); color: white;
+    padding: 10px 20px; border-radius: 20px; font-size: 0.9rem;
+    display: none; z-index: 1000;
+  }
+
+  /* QRコード画面 */
+  #qr-section { display: none; text-align: center; padding: 20px; }
+  #qrcode { margin: 30px auto; display: flex; justify-content: center; }
+  .notice-box {
+    background: #fff3cd; border-left: 5px solid #ffc107;
+    padding: 15px; margin-top: 20px; text-align: left; font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="clinic-name">平和歯科医院</div>
+  <h1>小児口腔機能 問診票</h1>
+</header>
+
+<div id="toast">入力内容を一時保存しました</div>
+
+<div class="container" id="form-section">
+  <form id="questionnaire-form">
+    
+    <div class="card">
+      <h2>基本情報</h2>
+      <label>カルテNo.</label>
+      <input type="text" id="karteNo" name="karteNo">
+      
+      <label>お名前</label>
+      <input type="text" id="patientName" name="patientName">
+      
+      <label>性別</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gender" value="男"> 男</label>
+        <label class="radio-item"><input type="radio" name="gender" value="女"> 女</label>
+      </div>
+      
+      <label>年齢</label>
+      <div class="flex-row">
+        <input type="number" id="ageYears" name="ageYears"> 歳
+        <input type="number" id="ageMonths" name="ageMonths"> ヵ月
+      </div>
+      
+      <label>記入日</label>
+      <input type="date" id="fillDate" name="fillDate">
+    </div>
+
+    <div class="card">
+      <h2>1. 食べ方について</h2>
+      <label>あてはまるものにチェックを入れてください</label>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="お口を開けたまま食べる"> お口を開けたまま食べる</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="水など、飲み物で流し込む"> 水など、飲み物で流し込む</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="食べているときにクチャクチャ音がする"> 食べているときにクチャクチャ音がする</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="あまり噛まないで飲み込む"> あまり噛まないで飲み込む</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="いつまでも食べ物がある"> なかなか飲みこめず口の中にいつまでも食べ物がある</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="硬い食べ物を嫌う"> 硬い食べ物を嫌う</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="噛みぐせがある"> 噛みぐせがある (前歯・奥歯・右側・左側)</label>
+        <label class="check-item"><input type="checkbox" name="eatHabits" value="よくむせる"> よくむせる</label>
+      </div>
+
+      <label>食事をするスピード</label>
+      <select name="eatSpeed" id="eatSpeed">
+        <option value="">選択してください</option>
+        <option value="早い">早い</option>
+        <option value="普通">普通</option>
+        <option value="遅い">遅い</option>
+      </select>
+
+      <label>一回の食事量</label>
+      <select name="eatAmount" id="eatAmount">
+        <option value="">選択してください</option>
+        <option value="多い">多い</option>
+        <option value="普通">普通</option>
+        <option value="少ない">少ない</option>
+      </select>
+
+      <label>好き嫌い</label>
+      <select name="likesDislikes" id="likesDislikes">
+        <option value="">選択してください</option>
+        <option value="多い">多い</option>
+        <option value="普通">普通</option>
+        <option value="少ない">少ない</option>
+      </select>
+
+      <label>嫌いな食べ物</label>
+      <input type="text" id="dislikedFood" name="dislikedFood">
+
+      <label>食事中のテレビ</label>
+      <select name="tvWatch" id="tvWatch">
+        <option value="">選択してください</option>
+        <option value="いつも見ている">いつも見ている</option>
+        <option value="たまに見る">たまに見る</option>
+        <option value="ほとんど見ない">ほとんど見ない</option>
+        <option value="見ない">見ない</option>
+      </select>
+
+      <label>よく食べるおやつ</label>
+      <input type="text" id="snacks" name="snacks">
+
+      <label>よく飲む飲み物</label>
+      <input type="text" id="drinks" name="drinks">
+
+      <label>その他、食事中に気になること</label>
+      <textarea id="eatOther" name="eatOther"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>2. 話し方について</h2>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="speech" value="聞き取りづらいことがある"> 聞き取りづらいことがある</label>
+        <label class="check-item"><input type="checkbox" name="speech" value="舌がうまく使えていない気がする"> 舌がうまく使えていない気がする</label>
+      </div>
+      <label>具体的にお書きください</label>
+      <textarea id="speechDetail" name="speechDetail"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>3. お口のくせなどについて</h2>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="お口がぽかんと開いている"> お口がぽかんと開いている</label>
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="指しゃぶりをしている"> 指しゃぶりをしている</label>
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="舌を出すくせがある"> 舌を出すくせがある</label>
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="爪を噛むくせがある"> 爪を噛むくせがある</label>
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="唇を噛むくせがある"> 唇を噛むくせがある</label>
+        <label class="check-item"><input type="checkbox" name="mouthHabits" value="下あごを前に出すくせがある"> 下あごを前に出すくせがある</label>
+      </div>
+      <label>その他、お口のくせで気になること</label>
+      <textarea id="mouthOther" name="mouthOther"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>4. その他</h2>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="others" value="扁桃が腫れている(扁桃肥大がある)"> 扁桃が腫れている(扁桃肥大がある)</label>
+        <label class="check-item"><input type="checkbox" name="others" value="中耳炎になったことがある"> 中耳炎になったことがある</label>
+        <label class="check-item"><input type="checkbox" name="others" value="姿勢が悪い"> 姿勢が悪い</label>
+        <label class="check-item"><input type="checkbox" name="others" value="睡眠中にいびきをかく"> 睡眠中にいびきをかく</label>
+      </div>
+      <label>ほかにお子様について何か気になること</label>
+      <textarea id="overallOther" name="overallOther"></textarea>
+    </div>
+
+    <div class="card notice-box">
+      <strong>☆次回ご来院時のお願い</strong><br>
+      普段の食事の様子を確認したいので、以下の2点を次回までにご用意いただけると幸いです。<br>
+      ① 食事中の写真（全身が写っている横向きのもの）<br>
+      ② 食事中の動画（正面から見た上半身と食事内容が写っているもの）
+    </div>
+
+    <div class="btn-container">
+      <button type="button" class="btn" id="generate-qr-btn">完了してQRコードを生成</button>
+    </div>
+  </form>
+</div>
+
+<div class="container" id="qr-section">
+  <div class="card">
+    <h2>受付へご提示ください</h2>
+    <p>以下のQRコードを、クリニックのiPadまたは受付スタッフにお見せください。</p>
+    <div id="qrcode"></div>
+  </div>
+  <div class="btn-container">
+    <button type="button" class="btn btn-secondary" id="back-btn">問診票に戻る</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('questionnaire-form');
+  const toast = document.getElementById('toast');
+  const formSection = document.getElementById('form-section');
+  const qrSection = document.getElementById('qr-section');
+  let saveTimeout;
+
+  // 1. ローカルストレージからのデータ復元
+  const savedData = JSON.parse(localStorage.getItem('pediatricFormData')) || {};
+  
+  // テキスト・セレクトの復元
+  form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea, select').forEach(el => {
+    if (savedData[el.name]) el.value = savedData[el.name];
+  });
+  
+  // ラジオ・チェックボックスの復元
+  form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
+    if (savedData[el.name]) {
+      if (Array.isArray(savedData[el.name])) {
+        el.checked = savedData[el.name].includes(el.value);
+      } else {
+        el.checked = (savedData[el.name] === el.value);
+      }
+    }
+  });
+
+  // 2. 自動保存機能 (入力があるたびに保存)
+  form.addEventListener('input', () => {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(saveData, 500); // 0.5秒後に入力を保存
+  });
+
+  function saveData() {
+    const formData = new FormData(form);
+    const dataObj = {};
+    for (let [key, value] || [] of formData.entries()) {
+      if (!dataObj[key]) {
+        dataObj[key] = value;
+      } else {
+        if (!Array.isArray(dataObj[key])) dataObj[key] = [dataObj[key]];
+        dataObj[key].push(value);
+      }
+    }
+    localStorage.setItem('pediatricFormData', JSON.stringify(dataObj));
+    
+    // 一時保存メッセージの表示
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+  }
+
+  // 3. QRコードの生成処理
+  document.getElementById('generate-qr-btn').addEventListener('click', () => {
+    saveData(); // 最後に確実に保存
+    
+    const fd = new FormData(form);
+    let summaryText = "【口腔機能問診】\n";
+    
+    // データをコンパクトなテキストにまとめる
+    const safeGet = (key) => fd.getAll(key).join(', ') || '無';
+    
+    summaryText += `名前:${safeGet('patientName')} (${safeGet('gender')}) ${safeGet('ageYears')}歳${safeGet('ageMonths')}ヵ月\n`;
+    summaryText += `[1.食事] 癖:${safeGet('eatHabits')}\n`;
+    summaryText += `速度:${safeGet('eatSpeed')} 量:${safeGet('eatAmount')} 偏食:${safeGet('likesDislikes')}\n`;
+    summaryText += `嫌い:${safeGet('dislikedFood')} おやつ:${safeGet('snacks')} 飲物:${safeGet('drinks')}\n`;
+    summaryText += `TV:${safeGet('tvWatch')} 他:${safeGet('eatOther')}\n`;
+    summaryText += `[2.話し方] ${safeGet('speech')} ${safeGet('speechDetail')}\n`;
+    summaryText += `[3.口癖] ${safeGet('mouthHabits')} ${safeGet('mouthOther')}\n`;
+    summaryText += `[4.他] ${safeGet('others')} ${safeGet('overallOther')}`;
+
+    // QR描画エリアをクリア
+    document.getElementById('qrcode').innerHTML = "";
+    
+    // QRコードの生成 (文字数が多い場合は自動で細かくなります)
+    new QRCode(document.getElementById("qrcode"), {
+      text: summaryText,
+      width: 250,
+      height: 250,
+      colorDark : "#000000",
+      colorLight : "#ffffff",
+      correctLevel : QRCode.CorrectLevel.L
+    });
+
+    // 画面の切り替え
+    window.scrollTo(0, 0);
+    formSection.style.display = 'none';
+    qrSection.style.display = 'block';
+  });
+
+  // 4. 問診票に戻るボタン
+  document.getElementById('back-btn').addEventListener('click', () => {
+    qrSection.style.display = 'none';
+    formSection.style.display = 'block';
+  });
+});
+</script>
+
+</body>
+</html>
